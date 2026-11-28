@@ -171,8 +171,10 @@ sb.addEventListener("click",async()=>{sb.disabled=true;st.textContent="Восс�
   let r=await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(FILE.map((v,m)=>({month:m,amount:v,ipn:calcIpn(v),updated_at:now})))});if(!r.ok)throw 0;
   r=await fetch(SB+"?month=gte.10",{method:"DELETE",headers:HD});if(!r.ok)throw 0;await load()}
  catch(e){st.textContent="Не удалось восстановить данные, попробуйте еще раз."}sb.disabled=false});
+const GAS_URL="";
+function toSheet(m,v){if(!GAS_URL)return;try{fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({month:m,amount:v})}).catch(()=>{})}catch(e){}}
 async function saveMonth(m,v,ipn){
- H[m]={a:v,t:ipn};renderT();st.textContent="Сохраняю…";
+ H[m]={a:v,t:ipn};renderT();st.textContent="Сохраняю…";toSheet(m,v);
  try{const r=await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{month:m,amount:v,ipn,updated_at:new Date().toISOString()}])});if(!r.ok)throw 0;await load()}
  catch(e){st.textContent="Расчет не сохранен, попробуйте еще раз.";load()}}
 document.getElementById("form").addEventListener("submit",e=>{
