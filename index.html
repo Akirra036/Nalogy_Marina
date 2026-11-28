@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Налоги ИП</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный, деловой, для новичка.
+   IDEA: квитанция на оплату налога — сумма крупно, реквизиты КБК/КНП ниже.
+   PICTURE: сама форма расчета и чек с результатом.
+   COLOUR and TYPE: небесно-бирюзовый и золотой (цвета флага РК), Golos Text.
+   LAYOUT: одна колонка под телефон, главный экран из двух разделов. */
+:root{color-scheme:light;
+--bg:#e6eeee;--card:#f4f7f6;--ink:#1d3a40;
+--mute:#5a7177;--pri:#00849a;--priink:#f4f7f6;
+--gold:#e0a800;--line:#cfdcdd;--band:#0f7d8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--band);color:#fff;padding:20px 18px 26px;position:relative}
+header::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:4px;background:var(--gold);border-radius:4px 4px 0 0}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.back{appearance:none;border:0;background:rgba(255,255,255,.15);color:#fff;width:44px;height:44px;border-radius:12px;font-weight:700;font-size:26px;line-height:1;font-family:inherit;cursor:pointer}
+.back[hidden]{display:none}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{padding:18px;flex:1}
+.view[hidden]{display:none}
+.tile{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:20px;margin-bottom:14px;cursor:pointer;font:inherit;box-shadow:0 2px 8px rgba(0,60,70,.05)}
+.tile b{display:block;font-size:20px;line-height:1.2;margin-bottom:4px}
+.tile span{color:var(--mute);font-size:15px}
+.tile .ic{width:44px;height:44px;border-radius:12px;background:var(--pri);color:var(--priink);display:grid;place-items:center;font-weight:800;font-size:18px;margin-bottom:12px}
+.tile:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;font-weight:500;margin:0 0 6px}
+select,input{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-family:inherit;padding:0 14px;margin-bottom:16px}
+.cta{width:100%;height:54px;border:0;border-radius:14px;background:var(--pri);color:var(--priink);font-weight:700;font-size:17px;font-family:inherit;cursor:pointer}
+.err{color:#d6453d;font-size:14px;margin:-8px 0 12px;min-height:1em}
+.receipt{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative}
+.receipt::before{content:"";position:absolute;left:0;right:0;top:-1px;height:6px;background:var(--gold);border-radius:18px 18px 0 0}
+.receipt small{color:var(--mute);font-size:14px}
+.sum{font-size:clamp(34px,11vw,46px);font-weight:800;line-height:1.05;margin:4px 0 12px;white-space:nowrap;color:var(--pri)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.row span:first-child{color:var(--mute)}.row span:last-child{text-align:right;font-weight:500}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+h2{font-size:20px;margin:22px 0 10px}
+.tax{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.tax h3{margin:0 0 6px;font-size:17px;line-height:1.25}
+.f{background:var(--bg);border-radius:10px;padding:10px 12px;font-weight:500;margin:8px 0}
+.tax p{margin:6px 0;font-size:15px}
+.codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.codes span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px;white-space:nowrap}
+.codes b{color:var(--pri)}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0;font-size:15px}
+.tbl{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tbl h2{margin:0 0 8px;font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+tr.tot td{font-weight:700;background:var(--bg)}
+td.empty{color:var(--mute)}
+.del{border:0;background:none;color:var(--mute);font-size:20px;width:36px;height:36px;cursor:pointer;font-family:inherit}
+.clear{margin-top:12px;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font-size:15px;font-family:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top"><button class="back" id="back" hidden aria-label="Назад">‹</button><h1 id="ttl">Налоги ИП</h1></div>
+  <p id="sub">Упрощенная декларация, форма 910.00 · 2026 год</p>
+</header>
+<main>
+  <section class="view" id="v-home">
+    <button class="tile" data-go="calc"><div class="ic">%</div><b>Рассчитать налоги по обороту</b><span>Сумма ИПН за выбранный месяц</span></button>
+    <button class="tile" data-go="guide"><div class="ic">i</div><b>Справочник по платежам</b><span>Как начисляется каждый платеж, КБК и КНП</span></button>
+  </section>
+
+  <section class="view" id="v-calc" hidden>
+    <form id="form" novalidate>
+      <label for="month">Выберите месяц</label>
+      <select id="month"></select>
+      <label for="amt">Введите сумму оборота, ₸</label>
+      <input id="amt" inputmode="decimal" autocomplete="off" placeholder="Например, 274 000">
+      <div class="err" id="err"></div>
+      <button class="cta" type="submit">Рассчитать</button>
+    </form>
+    <div class="receipt" id="res" hidden>
+      <small>ИПН к уплате за <span id="rMonth"></span></small>
+      <div class="sum" id="rSum"></div>
+      <div class="row"><span>Оборот</span><span id="rAmt"></span></div>
+      <div class="row"><span>Формула</span><span id="rF"></span></div>
+      <div class="row"><span>Полугодие</span><span id="rHalf"></span></div>
+      <div class="row"><span>Декларация 910.00</span><span id="rDecl"></span></div>
+      <div class="row"><span>КБК / КНП</span><span>101202 / 911</span></div>
+    </div>
+    <div class="tbl">
+      <h2>Начисленный ИПН по месяцам</h2>
+      <table><thead><tr><th>Месяц</th><th>Оборот, ₸</th><th>ИПН, ₸</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note" id="st" aria-live="polite"></p>
+      <button class="clear" id="seed" type="button">Вернуть данные из файла</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-guide" hidden>
+    <div class="tax"><h3>Исходные величины 2026 года</h3>
+      <ul><li>МЗП = 85 000 ₸</li><li>МРП = 4 325 ₸</li></ul></div>
+    <h2>Платежи</h2>
+    <div id="taxes"></div>
+    <div class="tax"><h3>Итого в месяц</h3>
+      <div class="f">ИПН + СО + ОПВ + ОПВР + ВОСМС</div>
+      <p>Например, при обороте 274 000 ₸: 8 220 + 4 250 + 8 500 + 2 975 + 5 950 = 29 895 ₸.</p></div>
+    <h2>Сроки подачи декларации</h2>
+    <div class="tax">
+      <p><b>За 1-е полугодие:</b> декларация 910.00 с 1 июля по 15 августа.</p>
+      <p><b>За 2-е полугодие:</b> декларация 910.00 с 1 января по 15 февраля следующего года.</p>
+    </div>
+  </section>
+</main>
+</div>
+<script>
+{
+const M=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MG=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const RATE=0.03;
+const TAX=[
+ {n:"Индивидуальный подоходный налог (ИПН)",f:"Оборот за месяц × 3%",ex:"Пример: 274 000 × 3% = 8 220 ₸.",d:"Считается от фактического оборота. За полугодие: сумма оборотов за 6 месяцев × 3%.",kbk:"101202",knp:"911",pen:"912"},
+ {n:"Социальные отчисления (СО)",f:"МЗП × 5% = 85 000 × 5% = 4 250 ₸",d:"Платится за месяц, в котором был оборот (если оборот 0, в файле не начисляется).",kbk:"902101",knp:"012",pen:"017"},
+ {n:"Обязательные пенсионные взносы (ОПВ)",f:"МЗП × 10% = 85 000 × 10% = 8 500 ₸",d:"Платится за месяц, в котором был оборот.",kbk:"901101",knp:"010",pen:"019"},
+ {n:"Пенсионные взносы работодателя (ОПВР)",f:"МЗП × 3,5% = 85 000 × 3,5% = 2 975 ₸",d:"Платится за месяц, в котором был оборот.",kbk:"905101",knp:"089",pen:"098"},
+ {n:"Взносы на медстрахование (ВОСМС)",f:"МЗП × 1,4 × 5% = 85 000 × 1,4 × 5% = 5 950 ₸",d:"Начисляется и платится каждый месяц вне зависимости от суммы оборота и от того, был ли он вообще.",kbk:"904101",knp:"122",pen:"124"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("taxes").innerHTML=TAX.map(t=>`<div class="tax"><h3>${t.n}</h3><div class="f">${t.f}</div>${t.ex?`<p>${t.ex}</p>`:""}<p>${t.d}</p><div class="codes"><span>КБК <b>${t.kbk}</b></span><span>КНП <b>${t.knp}</b></span><span>Пеня: КНП <b>${t.pen}</b></span></div></div>`).join("");
+const sel=document.getElementById("month");
+sel.innerHTML=M.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
+sel.value=String(new Date().getMonth());
+const fmt=n=>n.toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2})+" ₸";
+const amt=document.getElementById("amt"),err=document.getElementById("err");
+try{const s=JSON.parse(localStorage.getItem("ipn")||"null");if(s){sel.value=s.m;amt.value=s.a}}catch(e){}
+amt.addEventListener("input",()=>{const raw=amt.value.replace(/[^\d.,]/g,"").replace(",",".");const [i,d]=raw.split(".");amt.value=(i||"").replace(/\B(?=(\d{3})+(?!\d))/g," ")+(d!==undefined?","+d.slice(0,2):"");err.textContent=""});
+let H={};
+const SB="https://kuyahlrzidnwvubhhcdv.supabase.co/rest/v1/ipn_months",KEY="sb_publishable_bAiHR_jDcqn7hCTzl_olmw_KZHfAsEk";
+const HD={apikey:KEY,"Content-Type":"application/json"};
+const n0=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:2});
+const st=document.getElementById("st");
+const calcIpn=v=>Math.round(Math.round(v*100)*3/100)/100;
+let lastAt="";
+function renderT(){let out="",T=[0,0],I=[0,0];
+ M.forEach((name,i)=>{const r=H[i];if(i===6)out+=`<tr class="tot"><td>1-е полугодие</td><td>${n0(T[0])}</td><td>${n0(I[0])}</td></tr>`;
+  const h=i<6?0:1;if(r){T[h]+=r.a;I[h]+=r.t}
+  out+=r?`<tr><td>${name}</td><td>${n0(r.a)}</td><td>${n0(r.t)}</td></tr>`:`<tr><td>${name}</td><td class="empty">—</td><td class="empty">—</td></tr>`});
+ out+=`<tr class="tot"><td>2-е полугодие</td><td>${n0(T[1])}</td><td>${n0(I[1])}</td></tr><tr class="tot"><td>Итого за год</td><td>${n0(T[0]+T[1])}</td><td>${n0(I[0]+I[1])}</td></tr>`;
+ document.getElementById("tb").innerHTML=out;
+ st.textContent=lastAt?"Последнее изменение: "+new Date(lastAt).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):""}
+async function load(){
+ try{const r=await fetch(SB+"?select=month,amount,ipn,updated_at",{headers:HD,cache:"no-store"});if(!r.ok)throw 0;
+  const rows=await r.json();const o={};let la="";
+  for(const x of rows){const m=+x.month;if(m>=0&&m<12){o[m]={a:+x.amount,t:+x.ipn};if(typeof x.updated_at==="string"&&x.updated_at>la)la=x.updated_at}}
+  H=o;lastAt=la;renderT()}
+ catch(e){st.textContent="Не удается загрузить таблицу. Проверьте интернет."}}
+renderT();st.textContent="Загрузка таблицы…";load();
+setInterval(()=>{if(!document.hidden)load()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+const FILE=[274000,244000,358000,384000,338000,494500,706000,491000,471500,447000];
+const sb=document.getElementById("seed");
+
+sb.addEventListener("click",async()=>{sb.disabled=true;st.textContent="Восстанавливаю данные из файла…";
+ try{const now=new Date().toISOString();
+  let r=await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(FILE.map((v,m)=>({month:m,amount:v,ipn:calcIpn(v),updated_at:now})))});if(!r.ok)throw 0;
+  r=await fetch(SB+"?month=gte.10",{method:"DELETE",headers:HD});if(!r.ok)throw 0;await load()}
+ catch(e){st.textContent="Не удалось восстановить данные, попробуйте еще раз."}sb.disabled=false});
+async function saveMonth(m,v,ipn){
+ H[m]={a:v,t:ipn};renderT();st.textContent="Сохраняю…";
+ try{const r=await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{month:m,amount:v,ipn,updated_at:new Date().toISOString()}])});if(!r.ok)throw 0;await load()}
+ catch(e){st.textContent="Расчет не сохранен, попробуйте еще раз.";load()}}
+document.getElementById("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const v=parseFloat(amt.value.replace(/\s/g,"").replace(",","."));
+ if(!isFinite(v)||v<0){err.textContent="Введите сумму оборота числом";document.getElementById("res").hidden=true;return}
+ const m=+sel.value,h1=m<6,ipn=calcIpn(v);
+ const set=(id,t)=>document.getElementById(id).textContent=t;
+ set("rMonth",MG[m]);set("rSum",fmt(ipn));set("rAmt",fmt(v));set("rF",fmt(v)+" × 3%");
+ set("rHalf",h1?"1-е полугодие":"2-е полугодие");
+ set("rDecl",h1?"1 июля – 15 августа":"1 января – 15 февраля");
+ const r=document.getElementById("res");r.hidden=false;r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+ saveMonth(m,v,ipn);
+ 
+});
+const V={home:["Налоги ИП","Упрощенная декларация, форма 910.00 · 2026 год"],calc:["Расчет ИПН","Индивидуальный подоходный налог по обороту"],guide:["Справочник","Формулы, КБК и КНП по каждому платежу"]};
+function show(){const k=(location.hash||"#home").slice(1);const v=V[k]?k:"home";
+ for(const s of document.querySelectorAll(".view"))s.hidden=s.id!=="v-"+v;
+ document.getElementById("ttl").textContent=V[v][0];document.getElementById("sub").textContent=V[v][1];
+ document.getElementById("back").hidden=v==="home";window.scrollTo(0,0)}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.go}));
+document.getElementById("back").addEventListener("click",()=>{location.hash="home"});
+addEventListener("hashchange",show);show();
+}
+</script>
+</body>
+</html>
