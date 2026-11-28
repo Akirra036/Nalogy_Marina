@@ -99,7 +99,6 @@ td.empty{color:var(--mute)}
       <h2>Начисленный ИПН по месяцам</h2>
       <table><thead><tr><th>Месяц</th><th>Оборот, ₸</th><th>ИПН, ₸</th></tr></thead><tbody id="tb"></tbody></table>
       <p class="note" id="st" aria-live="polite"></p>
-      <button class="clear" id="seed" type="button">Вернуть данные из файла</button>
     </div>
   </section>
 
@@ -141,6 +140,7 @@ const amt=document.getElementById("amt"),err=document.getElementById("err");
 try{const s=JSON.parse(localStorage.getItem("ipn")||"null");if(s){sel.value=s.m;amt.value=s.a}}catch(e){}
 amt.addEventListener("input",()=>{const raw=amt.value.replace(/[^\d.,]/g,"").replace(",",".");const [i,d]=raw.split(".");amt.value=(i||"").replace(/\B(?=(\d{3})+(?!\d))/g," ")+(d!==undefined?","+d.slice(0,2):"");err.textContent=""});
 let H={};
+const GAS_URL="https://script.google.com/macros/s/AKfycbxjjcCSEKfHaehosRr39by-SoeaZyXX3sjkrQUJJzgjClxT_NfkJQ0Gc4kP6ZSf-2hMKg/exec";
 const SB="https://kuyahlrzidnwvubhhcdv.supabase.co/rest/v1/ipn_months",KEY="sb_publishable_bAiHR_jDcqn7hCTzl_olmw_KZHfAsEk";
 const HD={apikey:KEY,"Content-Type":"application/json"};
 const n0=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:2});
@@ -154,29 +154,27 @@ function renderT(){let out="",T=[0,0],I=[0,0];
  out+=`<tr class="tot"><td>2-е полугодие</td><td>${n0(T[1])}</td><td>${n0(I[1])}</td></tr><tr class="tot"><td>Итого за год</td><td>${n0(T[0]+T[1])}</td><td>${n0(I[0]+I[1])}</td></tr>`;
  document.getElementById("tb").innerHTML=out;
  st.textContent=lastAt?"Последнее изменение: "+new Date(lastAt).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):""}
+async function loadSheet(){
+ const r=await fetch(GAS_URL,{cache:"no-store"});if(!r.ok)throw 0;
+ const j=await r.json();if(!j||!j.ok||!Array.isArray(j.months))throw 0;
+ const o={};for(const x of j.months){const m=+x.month,a=+x.amount;if(m>=0&&m<12&&isFinite(a))o[m]={a,t:calcIpn(a)}}
+ H=o;lastAt="";renderT()}
+async function loadDb(){
+ const r=await fetch(SB+"?select=month,amount,ipn,updated_at",{headers:HD,cache:"no-store"});if(!r.ok)throw 0;
+ const rows=await r.json();const o={};let la="";
+ for(const x of rows){const m=+x.month;if(m>=0&&m<12){o[m]={a:+x.amount,t:+x.ipn};if(typeof x.updated_at==="string"&&x.updated_at>la)la=x.updated_at}}
+ H=o;lastAt=la;renderT()}
 async function load(){
- try{const r=await fetch(SB+"?select=month,amount,ipn,updated_at",{headers:HD,cache:"no-store"});if(!r.ok)throw 0;
-  const rows=await r.json();const o={};let la="";
-  for(const x of rows){const m=+x.month;if(m>=0&&m<12){o[m]={a:+x.amount,t:+x.ipn};if(typeof x.updated_at==="string"&&x.updated_at>la)la=x.updated_at}}
-  H=o;lastAt=la;renderT()}
- catch(e){st.textContent="Не удается загрузить таблицу. Проверьте интернет."}}
+ try{if(!GAS_URL)throw 0;await loadSheet();return}catch(e){}
+ try{await loadDb()}catch(e){st.textContent="Не удается загрузить таблицу. Проверьте интернет."}}
 renderT();st.textContent="Загрузка таблицы…";load();
 setInterval(()=>{if(!document.hidden)load()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
-const FILE=[274000,244000,358000,384000,338000,494500,706000,491000,471500,447000];
-const sb=document.getElementById("seed");
-
-sb.addEventListener("click",async()=>{sb.disabled=true;st.textContent="Восстанавливаю данные из файла…";
- try{const now=new Date().toISOString();
-  let r=await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(FILE.map((v,m)=>({month:m,amount:v,ipn:calcIpn(v),updated_at:now})))});if(!r.ok)throw 0;
-  r=await fetch(SB+"?month=gte.10",{method:"DELETE",headers:HD});if(!r.ok)throw 0;await load()}
- catch(e){st.textContent="Не удалось восстановить данные, попробуйте еще раз."}sb.disabled=false});
-const GAS_URL="https://script.google.com/macros/s/AKfycbxjjcCSEKfHaehosRr39by-SoeaZyXX3sjkrQUJJzgjClxT_NfkJQ0Gc4kP6ZSf-2hMKg/exec";
 function toSheet(m,v){if(!GAS_URL)return;try{fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({month:m,amount:v})}).catch(()=>{})}catch(e){}}
 async function saveMonth(m,v,ipn){
- H[m]={a:v,t:ipn};renderT();st.textContent="Сохраняю…";toSheet(m,v);
- try{const r=await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{month:m,amount:v,ipn,updated_at:new Date().toISOString()}])});if(!r.ok)throw 0;await load()}
- catch(e){st.textContent="Расчет не сохранен, попробуйте еще раз.";load()}}
+ H[m]={a:v,t:ipn};renderT();toSheet(m,v);
+ try{await fetch(SB+"?on_conflict=month",{method:"POST",headers:{...HD,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{month:m,amount:v,ipn,updated_at:new Date().toISOString()}])})}catch(e){}
+ setTimeout(load,5000)}
 document.getElementById("form").addEventListener("submit",e=>{
  e.preventDefault();
  const v=parseFloat(amt.value.replace(/\s/g,"").replace(",","."));
